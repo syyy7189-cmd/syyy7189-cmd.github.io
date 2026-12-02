@@ -109,6 +109,93 @@
 
   .stamp{display:inline-block;font-size:clamp(30px,3.6vw,46px);margin:0 4px;cursor:pointer;transition:transform .15s}
   .stamp:hover{transform:scale(1.2) rotate(-8deg)}
+
+  /* ================= 모션 그래픽 ================= */
+  /* 배경에 떠다니는 게임 아이콘 */
+  #floaters{position:fixed;inset:63px 0 64px 0;pointer-events:none;overflow:hidden;z-index:0}
+  #floaters span{position:absolute;bottom:-60px;opacity:.16;animation:floatUp linear infinite}
+  @keyframes floatUp{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(calc(-100vh - 120px)) rotate(360deg)}}
+  .deck{z-index:1}
+
+  /* 진행 바 줄무늬 */
+  .progress{background:repeating-linear-gradient(45deg,var(--c2) 0 12px,#FFB703 12px 24px);background-size:34px 34px;animation:stripe 1s linear infinite}
+  @keyframes stripe{to{background-position:34px 0}}
+
+  /* 슬라이드 들어올 때 차례로 등장 */
+  .slide.on .kicker{animation:slideIn .5s cubic-bezier(.2,.9,.3,1.3) both}
+  .slide.on h1,.slide.on h2{animation:rise .6s .08s cubic-bezier(.2,.9,.3,1.2) both}
+  .slide.on .card,.slide.on .prompt,.slide.on tr,.slide.on .check li,.slide.on .game-box{animation:pop .55s cubic-bezier(.2,.9,.3,1.4) backwards}
+  .slide.on .grid>*:nth-child(1),.slide.on tr:nth-child(1),.slide.on .check li:nth-child(1){animation-delay:.18s}
+  .slide.on .grid>*:nth-child(2),.slide.on tr:nth-child(2),.slide.on .check li:nth-child(2){animation-delay:.3s}
+  .slide.on .grid>*:nth-child(3),.slide.on tr:nth-child(3),.slide.on .check li:nth-child(3){animation-delay:.42s}
+  .slide.on .grid>*:nth-child(4),.slide.on tr:nth-child(4),.slide.on .check li:nth-child(4){animation-delay:.54s}
+  .slide.on tr:nth-child(5),.slide.on .check li:nth-child(5){animation-delay:.66s}
+  .slide.on tr:nth-child(6){animation-delay:.78s}
+  .slide.on tr:nth-child(7){animation-delay:.9s}
+  .slide.on>p{animation:rise .6s .6s both}
+  @keyframes slideIn{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+  @keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+  @keyframes pop{0%{opacity:0;transform:scale(.6) translateY(30px)}100%{opacity:1;transform:none}}
+
+  /* 카드 아이콘 살랑살랑 + 마우스 올리면 들썩 */
+  .card .ico{display:inline-block;animation:wiggle 2.6s ease-in-out infinite}
+  .grid>.card:nth-child(2) .ico{animation-delay:.4s}.grid>.card:nth-child(3) .ico{animation-delay:.8s}.grid>.card:nth-child(4) .ico{animation-delay:1.2s}
+  @keyframes wiggle{0%,100%{transform:rotate(0) translateY(0)}25%{transform:rotate(-8deg) translateY(-4px)}50%{transform:rotate(6deg) translateY(0)}75%{transform:rotate(-3deg) translateY(-2px)}}
+  .card{transition:transform .2s, box-shadow .2s}
+  .card:hover{transform:translateY(-6px) rotate(-.6deg)}
+
+  /* 큰 이모지 통통 */
+  .big-emoji{display:inline-block;animation:bounce 1.8s cubic-bezier(.3,1.6,.5,1) infinite}
+  @keyframes bounce{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(-22px) scale(1.06,.96)}60%{transform:translateY(0) scale(.96,1.04)}}
+
+  /* 표지 제목 반짝이는 무지개 */
+  .cover h1 span{background:linear-gradient(90deg,var(--c1),var(--c2),var(--c3),var(--c4),var(--c5),var(--c1));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;animation:shine 4s linear infinite}
+  @keyframes shine{to{background-position:300% 0}}
+
+  /* 차시 표지: 퍼지는 동그라미 + 반짝이 */
+  .session-cover{overflow:hidden}
+  .session-cover>*{position:relative;z-index:1}
+  .ring{position:absolute;left:50%;top:50%;width:160px;height:160px;margin:-80px 0 0 -80px;border-radius:50%;border:4px solid rgba(255,255,255,.55);animation:ring 3.6s ease-out infinite;z-index:0!important}
+  .ring:nth-of-type(2){animation-delay:1.2s}.ring:nth-of-type(3){animation-delay:2.4s}
+  @keyframes ring{0%{transform:scale(.3);opacity:.9}100%{transform:scale(6);opacity:0}}
+  .spark{position:absolute;color:#fff;font-size:26px;animation:twinkle 2s ease-in-out infinite;z-index:0!important}
+  @keyframes twinkle{0%,100%{opacity:0;transform:scale(.4) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(90deg)}}
+  .session-cover .time{animation:rise .6s .4s both, glow 2.4s 1s ease-in-out infinite}
+  @keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.5)}50%{box-shadow:0 0 0 14px rgba(255,255,255,0)}}
+
+  /* 밑줄 형광펜이 쓱 그어지는 효과 */
+  .slide.on .hl{background-size:0% 100%;background-repeat:no-repeat;background-image:linear-gradient(transparent 55%,#FFE38A 55%);animation:marker .8s .9s ease forwards}
+  .hl{background:none}
+  @keyframes marker{to{background-size:100% 100%}}
+
+  /* 칭찬 도장 */
+  .stamp{animation:stampPulse 2s ease-in-out infinite}
+  .stamp:nth-child(2){animation-delay:.3s}.stamp:nth-child(3){animation-delay:.6s}.stamp:nth-child(4){animation-delay:.9s}
+  @keyframes stampPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+  .stamp.fly{animation:flyUp .9s ease-out forwards}
+  @keyframes flyUp{to{transform:translateY(-120px) scale(2);opacity:0}}
+
+  /* 게임 점수 톡 */
+  .bump{display:inline-block;animation:bump .3s ease}
+  @keyframes bump{50%{transform:scale(1.6);color:var(--c1)}}
+
+  /* 시작 화면 미니 애니메이션: 고양이가 생선을 받는 장면 */
+  .scene{position:relative;width:min(420px,80vw);height:110px;margin:14px auto 0}
+  .scene .catm{position:absolute;bottom:0;font-size:54px;animation:catRun 4s ease-in-out infinite}
+  .scene .fish{position:absolute;top:-10px;font-size:34px;animation:fishFall 4s ease-in infinite}
+  .scene .fish:nth-child(2){left:20%;animation-delay:0s}
+  .scene .fish:nth-child(3){left:55%;animation-delay:1.3s}
+  .scene .fish:nth-child(4){left:80%;animation-delay:2.6s}
+  @keyframes catRun{0%,100%{left:10%}33%{left:48%}66%{left:74%}}
+  @keyframes fishFall{0%{transform:translateY(-20px);opacity:0}15%{opacity:1}70%{transform:translateY(70px);opacity:1}80%,100%{transform:translateY(70px) scale(0);opacity:0}}
+
+  #confetti{position:fixed;inset:0;width:100%;height:100%;max-width:none;pointer-events:none;z-index:20;background:none!important;border-radius:0}
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important}
+    .hl{background:linear-gradient(transparent 55%,#FFE38A 55%)!important}
+    #floaters{display:none}
+  }
 </style>
 </head>
 <body>
@@ -122,6 +209,8 @@
   <button class="tab" data-s="4">4차시</button>
 </div>
 <div class="progress" id="progress"></div>
+<div id="floaters" aria-hidden="true"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
 
 <div class="deck" id="deck">
 
@@ -132,6 +221,7 @@
     <h1>AI 게임 디자인랩<br><span style="color:var(--c1)">상상을 플레이로</span></h1>
     <p class="muted" style="margin-top:16px">목표와 규칙을 정하고, 태블릿과 AI로 나만의 게임을 만들어 실행해 봐요!</p>
     <p class="muted" style="margin-top:8px">강사 이선영</p>
+    <div class="scene" aria-hidden="true"><span class="catm">🐱</span><span class="fish">🐟</span><span class="fish">🐟</span><span class="fish">⭐</span></div>
   </section>
 
   <section class="slide" data-s="0">
@@ -522,8 +612,92 @@ document.addEventListener('keyup',e=>{if(e.key==='ArrowLeft')keys.l=false;if(e.k
 function pointerMove(e){if(!gameRunning)return;const r=cv.getBoundingClientRect();cat.x=(e.clientX-r.left)*(W/r.width)}
 cv.addEventListener('pointerdown',pointerMove);cv.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')pointerMove(e)});
 reset();
-document.fonts&&document.fonts.ready.then(()=>drawIdle('준비됐나요?','[시작!] 버튼을 눌러요'));
+document.fonts&&document.fonts.ready.then(()=>{if(!gameRunning)drawIdle('준비됐나요?','[시작!] 버튼을 눌러요')});
 drawIdle('준비됐나요?','[시작!] 버튼을 눌러요');
+
+/* ================= 모션 그래픽 스크립트 ================= */
+const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* 배경에 떠다니는 아이콘 */
+(()=>{
+  const box=document.getElementById('floaters');
+  const icons=['🎮','⭐','🕹️','🎯','🐟','🚀','💡','🧩','🏆','✨'];
+  for(let i=0;i<16;i++){
+    const s=document.createElement('span');
+    s.textContent=icons[i%icons.length];
+    s.style.left=(Math.random()*96)+'%';
+    s.style.fontSize=(22+Math.random()*30)+'px';
+    s.style.animationDuration=(14+Math.random()*14)+'s';
+    s.style.animationDelay=(-Math.random()*20)+'s';
+    box.appendChild(s);
+  }
+})();
+
+/* 차시 표지에 퍼지는 동그라미·반짝이 */
+document.querySelectorAll('.session-cover').forEach(sc=>{
+  for(let i=0;i<3;i++){const r=document.createElement('div');r.className='ring';sc.prepend(r)}
+  for(let i=0;i<8;i++){
+    const s=document.createElement('span');s.className='spark';s.textContent='✦';
+    s.style.left=(5+Math.random()*90)+'%';s.style.top=(5+Math.random()*90)+'%';
+    s.style.animationDelay=(Math.random()*2)+'s';sc.appendChild(s);
+  }
+});
+
+/* 꽃가루 */
+const cf=document.getElementById('confetti'),cfx=cf.getContext('2d');
+let bits=[],cfRaf=null;
+function sizeCf(){cf.width=innerWidth;cf.height=innerHeight}
+sizeCf();addEventListener('resize',sizeCf);
+function confetti(x,y,n){
+  if(reduce)return;
+  const cols=['#FF7A59','#FFC93C','#3EC6A8','#5B8DEF','#B57BEE'];
+  for(let i=0;i<(n||120);i++){
+    const a=Math.random()*Math.PI*2,sp=4+Math.random()*9;
+    bits.push({x:x??innerWidth/2,y:y??innerHeight/2,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-6,r:Math.random()*6,w:6+Math.random()*7,h:4+Math.random()*6,c:cols[i%5],rot:Math.random()*6,life:0});
+  }
+  if(!cfRaf)cfRaf=requestAnimationFrame(cfLoop);
+}
+function cfLoop(){
+  cfx.clearRect(0,0,cf.width,cf.height);
+  bits.forEach(b=>{b.vy+=.25;b.vx*=.99;b.x+=b.vx;b.y+=b.vy;b.rot+=.15;b.life++;
+    cfx.save();cfx.translate(b.x,b.y);cfx.rotate(b.rot);cfx.fillStyle=b.c;cfx.globalAlpha=Math.max(0,1-b.life/160);cfx.fillRect(-b.w/2,-b.h/2,b.w,b.h);cfx.restore()});
+  bits=bits.filter(b=>b.life<160&&b.y<cf.height+40);
+  cfRaf=bits.length?requestAnimationFrame(cfLoop):(cfx.clearRect(0,0,cf.width,cf.height),null);
+}
+
+/* 차시 표지·마지막 장에 꽃가루 터뜨리기 */
+const _show=show;
+show=function(i){
+  _show(i);
+  const s=slides[cur];
+  if(s.classList.contains('session-cover'))setTimeout(()=>confetti(innerWidth/2,innerHeight*.45,90),250);
+  if(cur===slides.length-1){setTimeout(()=>{confetti(innerWidth*.25,innerHeight*.6);confetti(innerWidth*.75,innerHeight*.6)},300)}
+};
+
+/* 칭찬 도장 누르면 날아오르며 꽃가루 */
+document.querySelectorAll('.stamp').forEach(st=>st.onclick=e=>{
+  const r=st.getBoundingClientRect();confetti(r.left+r.width/2,r.top,40);
+  st.classList.remove('fly');void st.offsetWidth;st.classList.add('fly');
+  setTimeout(()=>st.classList.remove('fly'),900);
+});
+
+/* 체크하면 작은 꽃가루 */
+document.querySelectorAll('.check li').forEach(li=>li.addEventListener('click',()=>{
+  if(li.classList.contains('done')){const r=li.getBoundingClientRect();confetti(r.left+18,r.top+14,25)}
+}));
+
+/* 게임: 생선 받을 때 점수 톡 + 반짝 */
+let lastScore=0;
+setInterval(()=>{
+  if(score>lastScore){const el=document.getElementById('score');el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}
+  if(!gameRunning&&lastScore>0&&score===0){}
+  lastScore=score;
+},80);
+const _end=end;
+end=function(msg){_end(msg);if(score>=10){const r=cv.getBoundingClientRect();confetti(r.left+r.width/2,r.top+r.height/2,100)}};
+
+/* 시작 시 현재 슬라이드 다시 그려 효과 적용 */
+show(cur);
 </script>
 </body>
 </html>
