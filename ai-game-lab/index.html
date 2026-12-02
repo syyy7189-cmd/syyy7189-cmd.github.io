@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 게임 디자인랩 – 상상을 플레이로 | 석적초 5학년</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FFF8EC; --ink:#2B2A33; --sub:#6B6878;
+    --c1:#FF7A59; --c2:#FFC93C; --c3:#3EC6A8; --c4:#5B8DEF; --c5:#B57BEE;
+    --card:#FFFFFF; --line:#F0E4CF;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:'Gowun Dodum','Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:var(--bg);color:var(--ink);overflow:hidden}
+  h1,h2,h3,.jua{font-family:'Jua','Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-weight:400}
+
+  /* 상단 바 */
+  .topbar{position:fixed;top:0;left:0;right:0;height:58px;display:flex;align-items:center;gap:8px;padding:0 18px;background:#fff;border-bottom:3px solid var(--line);z-index:10}
+  .brand{font-family:'Jua';font-size:20px;margin-right:auto;white-space:nowrap}
+  .brand span{color:var(--c1)}
+  .tab{border:none;font-family:'Jua';font-size:16px;padding:8px 14px;border-radius:999px;background:#F5EFE3;color:var(--sub);cursor:pointer;white-space:nowrap}
+  .tab.on{color:#fff}
+  .tab[data-s="0"].on{background:var(--ink)}
+  .tab[data-s="1"].on{background:var(--c1)}
+  .tab[data-s="2"].on{background:var(--c4)}
+  .tab[data-s="3"].on{background:var(--c3)}
+  .tab[data-s="4"].on{background:var(--c5)}
+  .progress{position:fixed;top:58px;left:0;height:5px;background:var(--c2);transition:width .3s;z-index:10}
+
+  /* 슬라이드 */
+  .deck{position:absolute;top:63px;bottom:64px;left:0;right:0}
+  .slide{position:absolute;inset:0;padding:clamp(18px,3.5vw,48px) clamp(20px,6vw,90px);display:none;flex-direction:column;justify-content:center;overflow:auto}
+  .slide.on{display:flex;animation:fade .35s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+  .kicker{display:inline-block;font-family:'Jua';font-size:clamp(15px,1.6vw,20px);padding:6px 16px;border-radius:999px;color:#fff;margin-bottom:14px;align-self:flex-start}
+  .k1{background:var(--c1)} .k2{background:var(--c4)} .k3{background:var(--c3)} .k4{background:var(--c5)} .k0{background:var(--ink)}
+  h1{font-size:clamp(38px,6vw,80px);line-height:1.15}
+  h2{font-size:clamp(30px,4.2vw,56px);line-height:1.2;margin-bottom:clamp(14px,2.4vw,30px)}
+  h3{font-size:clamp(22px,2.3vw,32px);margin-bottom:8px}
+  p,li{font-size:clamp(18px,2vw,27px);line-height:1.6}
+  .muted{color:var(--sub)}
+  .big-emoji{font-size:clamp(60px,9vw,120px);line-height:1}
+
+  .grid{display:grid;gap:clamp(12px,1.8vw,24px)}
+  .g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g4{grid-template-columns:repeat(4,1fr)}
+  @media (max-width:820px){.g3,.g4{grid-template-columns:repeat(2,1fr)} .g2{grid-template-columns:1fr} .brand{display:none}}
+
+  .card{background:var(--card);border-radius:22px;padding:clamp(16px,2vw,26px);border:3px solid var(--line);box-shadow:0 6px 0 var(--line)}
+  .card .ico{font-size:clamp(36px,4vw,54px);margin-bottom:6px}
+  .card p{font-size:clamp(16px,1.7vw,23px)}
+  .bt1{border-color:#FFD2C4;box-shadow:0 6px 0 #FFD2C4} .bt2{border-color:#C9DAFB;box-shadow:0 6px 0 #C9DAFB}
+  .bt3{border-color:#BDEDE1;box-shadow:0 6px 0 #BDEDE1} .bt4{border-color:#E4D0F8;box-shadow:0 6px 0 #E4D0F8}
+  .bt5{border-color:#FFE9A8;box-shadow:0 6px 0 #FFE9A8}
+
+  /* 표지 슬라이드 */
+  .cover{text-align:center;align-items:center}
+  .cover .kicker{align-self:center}
+  .session-cover{color:#fff;text-align:center;align-items:center}
+  .session-cover .num{font-family:'Jua';font-size:clamp(24px,3vw,38px);opacity:.9}
+  .session-cover .time{font-size:clamp(18px,2vw,26px);margin-top:14px;background:rgba(255,255,255,.22);padding:8px 22px;border-radius:999px;display:inline-block}
+  .sc1{background:var(--c1)} .sc2{background:var(--c4)} .sc3{background:var(--c3)} .sc4{background:var(--c5)}
+
+  /* 시간표 */
+  table{width:100%;border-collapse:separate;border-spacing:0 8px}
+  td{background:#fff;padding:clamp(10px,1.3vw,16px) clamp(12px,1.6vw,22px);font-size:clamp(16px,1.8vw,24px)}
+  td:first-child{border-radius:16px 0 0 16px;font-family:'Jua';white-space:nowrap}
+  td:last-child{border-radius:0 16px 16px 0}
+  tr.rest td{background:#F3EDE1;color:var(--sub);font-size:clamp(14px,1.5vw,19px)}
+  .dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px;vertical-align:middle}
+
+  /* 말풍선·프롬프트 */
+  .prompt{background:#fff;border-radius:20px;padding:clamp(14px,1.8vw,24px);border:3px dashed var(--c4);font-size:clamp(18px,2vw,26px);line-height:1.6}
+  .prompt.bad{border-color:#E0A0A0;background:#FFF5F5}
+  .prompt.good{border-color:var(--c3);background:#F2FFFB}
+  .tag{font-family:'Jua';font-size:clamp(15px,1.5vw,20px);display:inline-block;margin-bottom:6px}
+  .hl{background:linear-gradient(transparent 55%,#FFE38A 55%);padding:0 2px}
+
+  .check li{list-style:none;padding-left:44px;position:relative;margin:10px 0}
+  .check li::before{content:'';position:absolute;left:0;top:.2em;width:28px;height:28px;border-radius:8px;border:3px solid var(--c3);background:#fff}
+  .check li.done::before{background:var(--c3)}
+  .check li.done::after{content:'✓';position:absolute;left:6px;top:0;color:#fff;font-weight:bold;font-size:22px}
+  .check li{cursor:pointer}
+
+  .blank{display:inline-block;min-width:200px;border-bottom:3px dotted #C9BFAE;margin-left:6px}
+
+  /* 데모 게임 */
+  .game-wrap{display:flex;gap:clamp(14px,2.4vw,32px);align-items:flex-start;flex-wrap:wrap}
+  .game-box{background:#fff;border-radius:22px;border:3px solid #BDEDE1;padding:12px;box-shadow:0 6px 0 #BDEDE1}
+  canvas{display:block;border-radius:14px;background:linear-gradient(#CFF3FF,#EAFBFF);touch-action:none;max-width:100%}
+  .hud{display:flex;justify-content:space-between;font-family:'Jua';font-size:20px;padding:4px 6px 10px}
+  .ctrl{display:flex;gap:10px;margin-top:10px}
+  .ctrl button,.btn{flex:1;font-family:'Jua';font-size:22px;border:none;border-radius:14px;padding:12px 16px;cursor:pointer;color:#fff;background:var(--c3)}
+  .ctrl button.mv{background:var(--c4)}
+  .btn{flex:none}
+  .game-rules{flex:1;min-width:260px}
+
+  /* 하단 내비 */
+  .nav{position:fixed;bottom:0;left:0;right:0;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:#fff;border-top:3px solid var(--line)}
+  .nav button{font-family:'Jua';font-size:18px;border:none;background:var(--ink);color:#fff;padding:10px 20px;border-radius:14px;cursor:pointer}
+  .nav button:disabled{opacity:.3;cursor:default}
+  .count{font-family:'Jua';font-size:18px;color:var(--sub)}
+  .timer{font-family:'Jua';font-size:18px;display:flex;align-items:center;gap:8px}
+  .timer button{background:var(--c2);color:var(--ink);padding:8px 12px;font-size:16px}
+  .timer .t{min-width:62px;text-align:center}
+
+  .stamp{display:inline-block;font-size:clamp(30px,3.6vw,46px);margin:0 4px;cursor:pointer;transition:transform .15s}
+  .stamp:hover{transform:scale(1.2) rotate(-8deg)}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">AI 게임 디자인랩 <span>상상을 플레이로</span></div>
+  <button class="tab" data-s="0">시작</button>
+  <button class="tab" data-s="1">1차시</button>
+  <button class="tab" data-s="2">2차시</button>
+  <button class="tab" data-s="3">3차시</button>
+  <button class="tab" data-s="4">4차시</button>
+</div>
+<div class="progress" id="progress"></div>
+
+<div class="deck" id="deck">
+
+  <!-- ===== 시작 ===== -->
+  <section class="slide cover" data-s="0">
+    <div class="big-emoji">🎮✨</div>
+    <span class="kicker k0" style="margin-top:18px">석적초등학교 5학년 · All and School</span>
+    <h1>AI 게임 디자인랩<br><span style="color:var(--c1)">상상을 플레이로</span></h1>
+    <p class="muted" style="margin-top:16px">목표와 규칙을 정하고, 태블릿과 AI로 나만의 게임을 만들어 실행해 봐요!</p>
+    <p class="muted" style="margin-top:8px">강사 이선영</p>
+  </section>
+
+  <section class="slide" data-s="0">
+    <span class="kicker k0">오늘의 일정</span>
+    <h2>오늘 우리가 할 일 🗓️</h2>
+    <table>
+      <tr><td><span class="dot" style="background:var(--c1)"></span>1차시</td><td>10:40 ~ 11:20</td><td>게임의 비밀: 목표와 규칙</td></tr>
+      <tr class="rest"><td>쉬는 시간</td><td>11:20 ~ 11:30</td><td>☕ 물 마시고 오기</td></tr>
+      <tr><td><span class="dot" style="background:var(--c4)"></span>2차시</td><td>11:30 ~ 12:10</td><td>게임 설계도 만들기</td></tr>
+      <tr class="rest"><td>점심시간</td><td>12:10 ~ 12:50</td><td>🍱 맛있게 먹고 오기</td></tr>
+      <tr><td><span class="dot" style="background:var(--c3)"></span>3차시</td><td>12:50 ~ 13:30</td><td>AI로 게임 만들기</td></tr>
+      <tr class="rest"><td>쉬는 시간</td><td>13:30 ~ 13:40</td><td>☕ 잠깐 쉬기</td></tr>
+      <tr><td><span class="dot" style="background:var(--c5)"></span>4차시</td><td>13:40 ~ 14:20</td><td>게임 고치기와 발표</td></tr>
+    </table>
+  </section>
+
+  <section class="slide" data-s="0">
+    <span class="kicker k0">오늘의 목표</span>
+    <h2>오늘이 끝나면 나는… 🏆</h2>
+    <div class="grid g3">
+      <div class="card bt1"><div class="ico">🎯</div><h3>게임 기획자</h3><p>게임의 <b>목표와 규칙</b>을 스스로 정할 수 있어요.</p></div>
+      <div class="card bt2"><div class="ico">🤖</div><h3>AI 조종사</h3><p>태블릿에서 <b>AI에게 설명</b>해서 게임을 만들 수 있어요.</p></div>
+      <div class="card bt3"><div class="ico">🕹️</div><h3>게임 개발자</h3><p>만든 게임을 <b>실행하고 고쳐서</b> 친구와 나눌 수 있어요.</p></div>
+    </div>
+  </section>
+
+  <!-- ===== 1차시 ===== -->
+  <section class="slide session-cover sc1" data-s="1">
+    <div class="num">1차시</div>
+    <div class="big-emoji" style="margin:10px 0">🔍</div>
+    <h1>게임의 비밀:<br>목표와 규칙</h1>
+    <div class="time">10:40 ~ 11:20 (40분)</div>
+  </section>
+
+  <section class="slide" data-s="1">
+    <span class="kicker k1">도입 · 5분</span>
+    <h2>게임은 왜 재미있을까? 🤔</h2>
+    <div class="grid g3">
+      <div class="card bt1"><div class="ico">✊✌️🖐️</div><h3>가위바위보</h3><p>누가 이기는지 <b>정해진 약속</b>이 있어요.</p></div>
+      <div class="card bt5"><div class="ico">🏃‍♀️</div><h3>술래잡기</h3><p>잡히면 술래가 바뀌는 <b>규칙</b>이 있어요.</p></div>
+      <div class="card bt2"><div class="ico">🧩</div><h3>내가 좋아하는 게임</h3><p>무엇을 하면 <b>이기는지</b> 말해 볼까요?</p></div>
+    </div>
+    <p class="muted" style="margin-top:22px">💬 친구에게 내가 좋아하는 게임 하나를 소개해 보세요.</p>
+  </section>
+
+  <section class="slide" data-s="1">
+    <span class="kicker k1">전개 · 25분</span>
+    <h2>게임을 이루는 4가지 비밀 🔑</h2>
+    <div class="grid g4">
+      <div class="card bt1"><div class="ico">🎯</div><h3>목표</h3><p>무엇을 하면 <b>이기나요?</b><br><span class="muted">예: 생선 20마리 받기</span></p></div>
+      <div class="card bt2"><div class="ico">📏</div><h3>규칙</h3><p>무엇은 되고, <b>무엇은 안 되나요?</b><br><span class="muted">예: 폭탄 닿으면 안 돼요</span></p></div>
+      <div class="card bt3"><div class="ico">👆</div><h3>조작</h3><p><b>어떻게</b> 움직이나요?<br><span class="muted">예: 좌우 버튼 터치</span></p></div>
+      <div class="card bt4"><div class="ico">🏁</div><h3>점수 · 끝</h3><p>점수는 어떻게 얻고, <b>언제 끝나나요?</b><br><span class="muted">예: 30초가 지나면 끝</span></p></div>
+    </div>
+  </section>
+
+  <section class="slide" data-s="1">
+    <span class="kicker k1">전개 · 짝 활동</span>
+    <h2>규칙 하나만 바꿔 볼까? 🔄</h2>
+    <div class="grid g2">
+      <div class="card bt5"><h3>🏃 원래 술래잡기</h3><p>술래가 친구를 잡으면,<br>잡힌 친구가 술래가 돼요.</p></div>
+      <div class="card bt1"><h3>✨ 규칙을 바꾸면?</h3><p>“잡힌 친구도 술래가 되어<br><span class="hl">술래가 점점 늘어난다</span>면?”</p></div>
+    </div>
+    <p style="margin-top:22px">👉 짝과 함께 <b>목표나 규칙을 하나 바꿔서</b> 새로운 게임을 만들어 보세요.<br><span class="muted">게임이 더 쉬워졌나요? 어려워졌나요? 더 재밌어졌나요?</span></p>
+  </section>
+
+  <section class="slide" data-s="1">
+    <span class="kicker k1">정리 · 10분</span>
+    <h2>내 게임 아이디어 한 줄 💡</h2>
+    <div class="prompt good" style="margin-bottom:20px">
+      <span class="tag">📝 이렇게 써 봐요</span><br>
+      “<b>[주인공]</b>이 <b>[무엇을]</b> 해서 <b>[목표]</b>를 이루는 게임”
+    </div>
+    <div class="grid g3">
+      <div class="card bt3"><div class="ico">🐱</div><p>고양이가 떨어지는 <b>생선을 받아</b> 점수를 얻는 게임</p></div>
+      <div class="card bt2"><div class="ico">🚀</div><p>로켓이 <b>운석을 피해</b> 우주 끝까지 가는 게임</p></div>
+      <div class="card bt4"><div class="ico">🐸</div><p>개구리가 <b>연잎을 건너</b> 집에 도착하는 게임</p></div>
+    </div>
+    <p class="muted" style="margin-top:18px">✏️ 활동지에 나만의 아이디어를 한 줄로 적어 보세요!</p>
+  </section>
+
+  <!-- ===== 2차시 ===== -->
+  <section class="slide session-cover sc2" data-s="2">
+    <div class="num">2차시</div>
+    <div class="big-emoji" style="margin:10px 0">📐</div>
+    <h1>게임 설계도<br>만들기</h1>
+    <div class="time">11:30 ~ 12:10 (40분)</div>
+  </section>
+
+  <section class="slide" data-s="2">
+    <span class="kicker k2">도입 · 5분</span>
+    <h2>왜 설계도가 필요할까? 🏠</h2>
+    <div class="grid g2">
+      <div class="card bt2"><div class="ico">🏗️</div><h3>집을 지을 때</h3><p>설계도가 없으면<br>문이 어디 있는지, 방이 몇 개인지 모르겠죠?</p></div>
+      <div class="card bt1"><div class="ico">🎮</div><h3>게임을 만들 때</h3><p>설계도가 있어야<br><b>AI도 내 생각을 정확히</b> 알아들어요!</p></div>
+    </div>
+  </section>
+
+  <section class="slide" data-s="2">
+    <span class="kicker k2">전개 · 설계도 활동지</span>
+    <h2>나의 게임 설계도 📋</h2>
+    <div class="grid g2">
+      <div class="card bt2">
+        <p>🏷️ 게임 이름 :<span class="blank"></span></p>
+        <p>🦸 주인공 :<span class="blank"></span></p>
+        <p>🎯 목표 :<span class="blank"></span></p>
+      </div>
+      <div class="card bt3">
+        <p>📏 규칙 ① :<span class="blank"></span></p>
+        <p>📏 규칙 ② :<span class="blank"></span></p>
+        <p>📏 규칙 ③ :<span class="blank"></span></p>
+      </div>
+      <div class="card bt5">
+        <p>👆 조작 방법 :<span class="blank"></span></p>
+        <p class="muted" style="font-size:clamp(14px,1.4vw,19px)">(터치, 좌우 버튼, 점프 버튼 등)</p>
+      </div>
+      <div class="card bt1">
+        <p>⭐ 점수 얻는 법 :<span class="blank"></span></p>
+        <p>🏁 끝나는 조건 :<span class="blank"></span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" data-s="2">
+    <span class="kicker k2">전개 · AI에게 말하는 법</span>
+    <h2>AI는 <span style="color:var(--c4)">자세히</span> 말할수록 잘 만들어요 🗣️</h2>
+    <div class="grid g2">
+      <div class="prompt bad">
+        <span class="tag">😕 아쉬운 설명</span><br>
+        “고양이 게임 만들어 줘.”
+        <p class="muted" style="margin-top:8px;font-size:clamp(15px,1.5vw,20px)">→ 무엇을 하는 게임인지 AI가 몰라요.</p>
+      </div>
+      <div class="prompt good">
+        <span class="tag">😄 좋은 설명</span><br>
+        “화면 아래 <span class="hl">고양이를 좌우 버튼으로 움직여</span> 떨어지는 <span class="hl">생선을 받으면 1점</span>, <span class="hl">폭탄에 닿으면 게임 끝</span>. <span class="hl">30초</span> 동안 하는 게임을 태블릿에서 할 수 있게 만들어 줘.”
+      </div>
+    </div>
+    <p class="muted" style="margin-top:18px">💡 비법: <b>주인공 + 조작 + 목표·점수 + 규칙 + 끝나는 조건</b>을 모두 넣어요.</p>
+  </section>
+
+  <section class="slide" data-s="2">
+    <span class="kicker k2">전개 · 짝 점검 / 정리 10분</span>
+    <h2>짝꿍 점검표 ✅ <span class="muted" style="font-size:.5em">(눌러서 체크)</span></h2>
+    <ul class="check">
+      <li>주인공이 누구인지 들어 있나요?</li>
+      <li>어떻게 움직이는지(조작 방법) 들어 있나요?</li>
+      <li>무엇을 하면 점수를 얻는지 들어 있나요?</li>
+      <li>하면 안 되는 것(규칙)이 들어 있나요?</li>
+      <li>게임이 언제 끝나는지 들어 있나요?</li>
+    </ul>
+    <p class="muted" style="margin-top:14px">👀 짝의 설명을 읽고 빠진 것을 찾아 알려 주세요. 다음 시간에는 드디어 태블릿을 써요!</p>
+  </section>
+
+  <!-- ===== 3차시 ===== -->
+  <section class="slide session-cover sc3" data-s="3">
+    <div class="num">3차시</div>
+    <div class="big-emoji" style="margin:10px 0">🤖🛠️</div>
+    <h1>AI로<br>게임 만들기</h1>
+    <div class="time">12:50 ~ 13:30 (40분)</div>
+  </section>
+
+  <section class="slide" data-s="3">
+    <span class="kicker k3">도입 · 5분</span>
+    <h2>AI와 태블릿 사용 약속 🤝</h2>
+    <div class="grid g4">
+      <div class="card bt1"><div class="ico">🔒</div><h3>개인정보 NO</h3><p>이름, 전화번호, 주소는 입력하지 않아요.</p></div>
+      <div class="card bt3"><div class="ico">💬</div><h3>바른 말</h3><p>AI에게도 바르고 고운 말을 써요.</p></div>
+      <div class="card bt2"><div class="ico">🙋</div><h3>도움 요청</h3><p>막히면 손을 들고 선생님을 불러요.</p></div>
+      <div class="card bt5"><div class="ico">📱</div><h3>소중한 태블릿</h3><p>두 손으로 들고 조심히 써요.</p></div>
+    </div>
+  </section>
+
+  <section class="slide" data-s="3">
+    <span class="kicker k3">전개 · 강사 시범</span>
+    <h2 style="margin-bottom:14px">AI가 만든 게임, 직접 해 볼까요? 🐱🐟</h2>
+    <div class="game-wrap">
+      <div class="game-box">
+        <div class="hud"><span>⭐ 점수 <b id="score">0</b></span><span>⏱️ <b id="time">30</b>초</span></div>
+        <canvas id="cv" width="420" height="360"></canvas>
+        <div class="ctrl">
+          <button class="mv" id="leftBtn">◀ 왼쪽</button>
+          <button id="startBtn">시작!</button>
+          <button class="mv" id="rightBtn">오른쪽 ▶</button>
+        </div>
+      </div>
+      <div class="game-rules">
+        <div class="card bt3" style="margin-bottom:14px">
+          <h3>🎯 목표</h3><p>30초 동안 생선을 최대한 많이 받기</p>
+        </div>
+        <div class="card bt1" style="margin-bottom:14px">
+          <h3>📏 규칙</h3><p>🐟 생선 = +1점<br>💣 폭탄에 닿으면 게임 끝!</p>
+        </div>
+        <div class="card bt2">
+          <h3>👆 조작</h3><p>◀ ▶ 버튼, 화면 터치·드래그, 키보드 방향키</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" data-s="3">
+    <span class="kicker k3">전개 · 학생 활동 30분</span>
+    <h2>나만의 게임 만들기 순서 🚀</h2>
+    <div class="grid g4">
+      <div class="card bt3"><div class="ico">①</div><h3>AI 열기</h3><p>선생님이 알려 준 AI 화면을 태블릿에서 열어요.</p></div>
+      <div class="card bt2"><div class="ico">②</div><h3>설명 넣기</h3><p>2차시에 쓴 <b>설계도 설명</b>을 그대로 입력해요.</p></div>
+      <div class="card bt5"><div class="ico">③</div><h3>실행하기</h3><p>만들어진 게임을 <b>바로 플레이</b>해 봐요.</p></div>
+      <div class="card bt1"><div class="ico">④</div><h3>다시 말하기</h3><p>마음에 안 들면 <b>고쳐 달라고</b> 말해요.</p></div>
+    </div>
+  </section>
+
+  <section class="slide" data-s="3">
+    <span class="kicker k3">전개 · 고쳐 달라고 말하기</span>
+    <h2>이렇게 말하면 AI가 고쳐 줘요 🔧</h2>
+    <div class="grid g2">
+      <div class="prompt good"><span class="tag">🐢 너무 어려울 때</span><br>“생선이 <span class="hl">더 천천히</span> 떨어지게 해 줘.”</div>
+      <div class="prompt good"><span class="tag">🔥 너무 쉬울 때</span><br>“시간이 지날수록 <span class="hl">점점 빨라지게</span> 해 줘.”</div>
+      <div class="prompt good"><span class="tag">😵 버튼이 안 될 때</span><br>“태블릿에서 <span class="hl">터치로 움직일 수 있게</span> 고쳐 줘.”</div>
+      <div class="prompt good"><span class="tag">🎨 꾸미고 싶을 때</span><br>“배경을 <span class="hl">밤하늘</span>로 바꾸고 별을 그려 줘.”</div>
+    </div>
+    <p class="muted" style="margin-top:16px">📝 정리 5분: 잘 된 점 1개, 바꾸고 싶은 점 1개를 메모해요.</p>
+  </section>
+
+  <!-- ===== 4차시 ===== -->
+  <section class="slide session-cover sc4" data-s="4">
+    <div class="num">4차시</div>
+    <div class="big-emoji" style="margin:10px 0">🌟🎤</div>
+    <h1>게임 고치기와<br>발표</h1>
+    <div class="time">13:40 ~ 14:20 (40분)</div>
+  </section>
+
+  <section class="slide" data-s="4">
+    <span class="kicker k4">도입 5분 · 전개</span>
+    <h2>내 게임 업그레이드! ⬆️</h2>
+    <div class="grid g4">
+      <div class="card bt4"><div class="ico">📈</div><h3>난이도</h3><p>점점 빨라지기, 레벨 만들기</p></div>
+      <div class="card bt5"><div class="ico">🎨</div><h3>색과 배경</h3><p>좋아하는 색, 계절 배경</p></div>
+      <div class="card bt2"><div class="ico">🏅</div><h3>점수판</h3><p>최고 점수, 게임 끝 화면</p></div>
+      <div class="card bt3"><div class="ico">🔊</div><h3>효과음</h3><p>점수 얻을 때 ‘띵!’ 소리</p></div>
+    </div>
+    <p class="muted" style="margin-top:20px">💡 3차시에 메모한 ‘바꾸고 싶은 점’부터 AI에게 부탁해 보세요. 한 번에 하나씩 고치면 더 잘 돼요!</p>
+  </section>
+
+  <section class="slide" data-s="4">
+    <span class="kicker k4">전개 · 게임 체험 시간</span>
+    <h2>친구 게임 플레이 투어 🚶‍♀️🎮</h2>
+    <div class="grid g2">
+      <div class="card bt4">
+        <h3>🔁 이렇게 해요</h3>
+        <p>① 내 태블릿에 게임을 켜 두고<br>② 신호에 맞춰 옆 자리로 이동<br>③ 친구 게임을 해 보고 의견 남기기</p>
+      </div>
+      <div class="card bt5">
+        <h3>💌 칭찬 한 줄</h3>
+        <p>“○○ 규칙이 재미있었어!”<br>“○○를 바꾸면 더 좋을 것 같아!”</p>
+        <div style="margin-top:10px">
+          <span class="stamp">👍</span><span class="stamp">🌟</span><span class="stamp">😆</span><span class="stamp">💯</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide" data-s="4">
+    <span class="kicker k4">정리 · 10분</span>
+    <h2>패들렛에 올리고 돌아보기 📌</h2>
+    <div class="grid g2">
+      <div class="card bt2">
+        <h3>📤 패들렛에 올리기</h3>
+        <p>① 선생님이 알려 준 패들렛 열기<br>② 게임 <b>html 파일</b> 또는 <b>링크</b> 올리기<br>③ 게임 이름과 내 한 줄 소개 쓰기</p>
+      </div>
+      <div class="card bt4">
+        <h3>💭 생각해 봐요</h3>
+        <p>• 목표와 규칙이 분명하니까 게임이 어떻게 달라졌나요?<br>• AI에게 잘 설명하려면 무엇이 중요했나요?</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="slide cover" data-s="4">
+    <div class="big-emoji">🎉🏆🎮</div>
+    <h1 style="margin-top:14px">오늘 우리는 모두<br><span style="color:var(--c5)">게임 개발자</span>였어요!</h1>
+    <p class="muted" style="margin-top:18px">상상한 것을 규칙으로 만들고, AI와 함께 플레이로 바꿨어요.<br>수고 많았어요! 👏</p>
+  </section>
+
+</div>
+
+<div class="nav">
+  <button id="prev">◀ 이전</button>
+  <div class="timer">⏱️ <span class="t" id="tm">40:00</span>
+    <button id="tmStart">시작</button><button id="tmReset">초기화</button>
+  </div>
+  <span class="count" id="count"></span>
+  <button id="next">다음 ▶</button>
+</div>
+
+<script>
+/* ---------- 슬라이드 ---------- */
+const slides=[...document.querySelectorAll('.slide')];
+const tabs=[...document.querySelectorAll('.tab')];
+let cur=0;
+function show(i){
+  cur=Math.max(0,Math.min(slides.length-1,i));
+  slides.forEach((s,k)=>s.classList.toggle('on',k===cur));
+  const sec=slides[cur].dataset.s;
+  tabs.forEach(t=>t.classList.toggle('on',t.dataset.s===sec));
+  document.getElementById('count').textContent=(cur+1)+' / '+slides.length;
+  document.getElementById('progress').style.width=((cur+1)/slides.length*100)+'%';
+  document.getElementById('prev').disabled=cur===0;
+  document.getElementById('next').disabled=cur===slides.length-1;
+  try{history.replaceState(null,'','#'+(cur+1))}catch(e){}
+}
+document.getElementById('prev').onclick=()=>show(cur-1);
+document.getElementById('next').onclick=()=>show(cur+1);
+tabs.forEach(t=>t.onclick=()=>show(slides.findIndex(s=>s.dataset.s===t.dataset.s)));
+document.addEventListener('keydown',e=>{
+  if(gameRunning && (e.key==='ArrowLeft'||e.key==='ArrowRight')) return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();show(cur+1)}
+  if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();show(cur-1)}
+});
+const h=parseInt(location.hash.slice(1));
+show(isNaN(h)?0:h-1);
+
+/* 체크리스트 */
+document.querySelectorAll('.check li').forEach(li=>li.onclick=()=>li.classList.toggle('done'));
+
+/* ---------- 수업 타이머 (40분) ---------- */
+let tLeft=40*60,tId=null;
+const tm=document.getElementById('tm'),tmStart=document.getElementById('tmStart');
+function drawT(){tm.textContent=String(Math.floor(tLeft/60)).padStart(2,'0')+':'+String(tLeft%60).padStart(2,'0');tm.style.color=tLeft<=300?'#E5533D':''}
+tmStart.onclick=()=>{
+  if(tId){clearInterval(tId);tId=null;tmStart.textContent='시작';return}
+  tmStart.textContent='멈춤';
+  tId=setInterval(()=>{if(tLeft>0){tLeft--;drawT()}else{clearInterval(tId);tId=null;tmStart.textContent='시작'}},1000);
+};
+document.getElementById('tmReset').onclick=()=>{clearInterval(tId);tId=null;tmStart.textContent='시작';tLeft=40*60;drawT()};
+drawT();
+
+/* ---------- 데모 게임: 고양이 생선 받기 ---------- */
+const cv=document.getElementById('cv'),cx=cv.getContext('2d');
+const W=cv.width,H=cv.height;
+let cat,items,score,timeLeft,gameRunning=false,lastSpawn,lastTick,keys={},raf;
+function reset(){cat={x:W/2,w:56};items=[];score=0;timeLeft=30;updHud()}
+function updHud(){document.getElementById('score').textContent=score;document.getElementById('time').textContent=Math.ceil(timeLeft)}
+function drawIdle(msg,sub){
+  cx.clearRect(0,0,W,H);
+  cx.font='60px serif';cx.textAlign='center';cx.fillText('🐱',W/2,H-24);
+  cx.fillStyle='#2B2A33';cx.font='28px Jua, sans-serif';cx.fillText(msg,W/2,H/2-20);
+  if(sub){cx.font='20px Jua, sans-serif';cx.fillStyle='#6B6878';cx.fillText(sub,W/2,H/2+16)}
+}
+function start(){
+  reset();gameRunning=true;lastSpawn=0;lastTick=performance.now();
+  document.getElementById('startBtn').textContent='다시!';
+  cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+}
+function end(msg){
+  gameRunning=false;cancelAnimationFrame(raf);
+  drawIdle(msg,'점수: '+score+'점 · 다시 하려면 [다시!]');
+}
+function loop(t){
+  const dt=Math.min(0.05,(t-lastTick)/1000);lastTick=t;
+  timeLeft-=dt;
+  if(timeLeft<=0){timeLeft=0;updHud();end('⏰ 시간 끝!');return}
+  const speed=1+ (30-timeLeft)/30;          // 점점 빨라짐
+  if(keys.l)cat.x-=360*dt; if(keys.r)cat.x+=360*dt;
+  cat.x=Math.max(cat.w/2,Math.min(W-cat.w/2,cat.x));
+  lastSpawn+=dt;
+  if(lastSpawn>0.65/speed){lastSpawn=0;items.push({x:20+Math.random()*(W-40),y:-20,bomb:Math.random()<0.22,v:(110+Math.random()*60)*speed})}
+  cx.clearRect(0,0,W,H);
+  cx.textAlign='center';
+  for(let i=items.length-1;i>=0;i--){
+    const it=items[i];it.y+=it.v*dt;
+    cx.font='34px serif';cx.fillText(it.bomb?'💣':'🐟',it.x,it.y);
+    if(it.y>H-62&&it.y<H-10&&Math.abs(it.x-cat.x)<cat.w/2+10){
+      if(it.bomb){updHud();end('💥 폭탄에 닿았어요!');return}
+      score++;items.splice(i,1);continue;
+    }
+    if(it.y>H+30)items.splice(i,1);
+  }
+  cx.font='56px serif';cx.fillText('🐱',cat.x,H-14);
+  updHud();
+  raf=requestAnimationFrame(loop);
+}
+document.getElementById('startBtn').onclick=start;
+function hold(btn,k){
+  const on=e=>{e.preventDefault();keys[k]=true},off=()=>keys[k]=false;
+  btn.addEventListener('pointerdown',on);btn.addEventListener('pointerup',off);btn.addEventListener('pointerleave',off);
+}
+hold(document.getElementById('leftBtn'),'l');hold(document.getElementById('rightBtn'),'r');
+document.addEventListener('keydown',e=>{if(!gameRunning)return;if(e.key==='ArrowLeft'){keys.l=true;e.preventDefault()}if(e.key==='ArrowRight'){keys.r=true;e.preventDefault()}});
+document.addEventListener('keyup',e=>{if(e.key==='ArrowLeft')keys.l=false;if(e.key==='ArrowRight')keys.r=false});
+function pointerMove(e){if(!gameRunning)return;const r=cv.getBoundingClientRect();cat.x=(e.clientX-r.left)*(W/r.width)}
+cv.addEventListener('pointerdown',pointerMove);cv.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')pointerMove(e)});
+reset();
+document.fonts&&document.fonts.ready.then(()=>drawIdle('준비됐나요?','[시작!] 버튼을 눌러요'));
+drawIdle('준비됐나요?','[시작!] 버튼을 눌러요');
+</script>
+</body>
+</html>
